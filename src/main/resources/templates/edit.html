@@ -1,30 +1,281 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
+    <title>更新账单 · 记账系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f0f3f8;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            margin: 0;
+            color: #1e293b;
+        }
+
+        /* 卡片容器 — 与新增页面保持家族感 */
+        .form-card {
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(10px);
+            background-color: #fffffffa;
+            border-radius: 40px;
+            box-shadow: 0 30px 50px -20px #1e293b66, 0 10px 20px -5px rgba(0,20,40,0.1);
+            max-width: 750px;
+            width: 100%;
+            padding: 2.8rem 2.8rem 3rem 2.8rem;
+            border: 1px solid rgba(255,255,255,0.7);
+            transition: all 0.2s ease;
+        }
+
+        /* 标题行 */
+        .header-title {
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #e9eef3;
+            padding-bottom: 1.2rem;
+        }
+
+        .header-title h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(145deg, #0f172a, #334155);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-title h1::before {
+            content: "✏️";
+            font-size: 2rem;
+            background: none;
+            -webkit-text-fill-color: initial;
+        }
+
+        .back-link {
+            background: #f1f4f9;
+            padding: 0.5rem 1.4rem;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #2563eb;
+            text-decoration: none;
+            border: 1px solid #cbd5e1;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .back-link:hover {
+            background: #e6edf8;
+            border-color: #2563eb;
+            box-shadow: 0 6px 12px #b0c4db66;
+        }
+
+        /* 网格布局 */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .field-group laber,
+        .field-group label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #334155;
+            letter-spacing: 0.3px;
+            margin-left: 0.5rem;
+        }
+
+        .field-group input {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 30px;
+            padding: 0.9rem 1.5rem;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.15s ease;
+            width: 100%;
+            box-shadow: inset 0 2px 4px #f1f5f9, 0 2px 2px #ffffff;
+        }
+
+        .field-group input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px #bfdbfe, inset 0 2px 6px #ffffff;
+        }
+
+        .field-group input::placeholder {
+            color: #a0afbe;
+            font-weight: 300;
+            font-size: 0.95rem;
+        }
+
+        /* 全宽字段：备注与明细各占一行 */
+        .full-width {
+            grid-column: span 2;
+        }
+
+        /* ID隐藏字段不显示，但保留 */
+        .hidden-id {
+            display: none;
+        }
+
+        /* 按钮栏 */
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1.2rem;
+            margin-top: 1rem;
+            border-top: 2px dashed #dce5ef;
+            padding-top: 2rem;
+        }
+
+        .btn-update {
+            background: #2563eb;
+            color: white;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 0.9rem 3.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 12px 22px -8px #1e4b8a;
+            transition: 0.15s;
+            border: 1px solid #1e4b8a;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .btn-update:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 20px 28px -10px #1e3a8a;
+        }
+
+        .btn-update:active {
+            transform: translateY(2px);
+            box-shadow: 0 8px 12px -6px #1e3a8a;
+        }
+
+        .btn-cancel {
+            background: transparent;
+            color: #475569;
+            border: 1.5px solid #cbd5e1;
+            font-size: 1.1rem;
+            font-weight: 500;
+            padding: 0.9rem 2.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.15s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-cancel:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+
+        .meta-note {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            text-align: right;
+            margin-top: 1.8rem;
+            border-top: 1px solid #ecf1f7;
+            padding-top: 1rem;
+        }
+    </style>
 </head>
 <body>
-<form th:action="@{/update(userId=${userId},username=${username})}" method="post" th:object="${amountInfo}">
-    <tr>
-        <td>
-            <laber>用途</laber>
-            <input type="text" id="type" name="type" th:value="${amountInfo.type}">
-            <laber>金额</laber>
-            <input type="text" id="amount" name="amount" th:value="${amountInfo.amount}">
-            <br>
-            <laber>备注</laber>
-            <input type="text" id="remark" name="remark" th:value="${amountInfo.remark}">
-            <laber>明细</laber>
-            <input type="text" id="detail" name="remark">
-            <input type="hidden" id="id" name="id" th:value="${amountInfo.id}">
-        </td>
-    </tr>
-    <br>
-    <button type="submit">Update</button>
-</form>
+<div class="form-card">
+    <!-- 头部：标题 + 返回列表链接（保留userId/username参数） -->
+    <div class="header-title">
+        <h1>更新账单记录</h1>
+        <a th:href="@{/user/index(userId=${userId},username=${username})}" class="back-link">
+            ⬅ 返回列表
+        </a>
+    </div>
+
+    <!-- 表单核心：使用th:object绑定amountInfo，action传递userId/username -->
+    <form th:action="@{/update(userId=${userId},username=${username})}" method="post" th:object="${amountInfo}">
+        <!-- 隐藏ID字段：保留原有name="id" -->
+        <input type="hidden" id="id" name="id" th:value="*{id}" />
+
+        <!-- 网格布局开始 -->
+        <div class="form-grid">
+            <!-- 用途 -->
+            <div class="field-group">
+                <laber>📌 用途</laber>
+                <input type="text" id="type" name="type" th:value="*{type}" placeholder="例如 餐饮/购物">
+            </div>
+
+            <!-- 金额 -->
+            <div class="field-group">
+                <laber>💰 金额</laber>
+                <input type="text" id="amount" name="amount" th:value="*{amount}" placeholder="0.00" inputmode="decimal">
+            </div>
+
+            <!-- 备注（全宽） -->
+            <div class="field-group full-width">
+                <laber>📝 备注</laber>
+                <input type="text" id="remark" name="remark" th:value="*{remark}" placeholder="例如：和朋友晚餐 / 房租">
+            </div>
+
+            <!-- 明细（全宽） —— 修正原模板错误：name="detail" 并绑定*{detail} -->
+            <div class="field-group full-width">
+                <laber>🔖 明细</laber>
+                <input type="text" id="detail" name="detail" th:value="*{detail}" placeholder="具体描述，如 '麦当劳' / '水电费'">
+            </div>
+        </div>
+
+        <!-- 操作按钮：更新 + 取消（取消即返回列表，也可作为重置但这里用链接） -->
+        <div class="action-bar">
+            <a th:href="@{/user/index(userId=${userId},username=${username})}" class="btn-cancel">
+                ✕ 取消
+            </a>
+            <button type="submit" class="btn-update">
+                💾 更新账单
+            </button>
+        </div>
+    </form>
+
+    <!-- 底部提示（保留原注释风格） -->
+    <div class="meta-note">
+        <!-- 编辑后点击更新，修改将立即保存 -->
+        ✦ 记录ID已隐藏传递
+    </div>
+</div>
+
+<!-- 修正说明：原模板中明细字段错误地使用了name="remark"，现已更正为name="detail"并正确绑定th:value="*{detail}" -->
 </body>
 </html>

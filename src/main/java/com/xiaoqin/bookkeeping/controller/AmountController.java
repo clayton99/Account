@@ -32,7 +32,7 @@ public class AmountController {
     @Autowired
     UserService userService;
 
-    final static String FORMAT_PARSE = "yyyy-MM-dd HH";
+    final static String FORMAT_PARSE = "yyyy-MM-dd HH:mm:ss";
     final static SimpleDateFormat simpleDateFormat = new SimpleDateFormat(FORMAT_PARSE);
 
     @RequestMapping("/add")
@@ -44,7 +44,7 @@ public class AmountController {
 
     @RequestMapping("/save")
     public String save(UserAmountInfo userAmountInfo,int userId,String username) throws ParseException {
-        DateTime nowDate = DateUtil.parse(simpleDateFormat.format(new Date()),"yyyy-MM-dd HH");
+        DateTime nowDate = DateUtil.parse(simpleDateFormat.format(new Date()),FORMAT_PARSE);
         userAmountInfo.setUserId(userId);
         userAmountInfo.setUpdTime(nowDate);
         userAmountInfo.setCreTime(nowDate);
@@ -95,7 +95,7 @@ public class AmountController {
         UserAmountInfo userAmountInfo1 = amountService.selectUserInfoById(user.getUserId());
 //        System.out.println("主线程"+userAmountInfo1+""+user.getUserId());
         System.out.println("主线程完成了");
-        return "redirect:index" + "?userId="+userId+"&username="+username;
+        return "redirect:/user/index" + "?userId="+userId+"&username="+username;
     }
 
     @RequestMapping("/getAmountInfo")
@@ -109,16 +109,16 @@ public class AmountController {
 
     @PostMapping("/update")
     public String update(UserAmountInfo amountInfo,int userId,String username) throws ParseException {
-        DateTime nowDate = DateUtil.parse(simpleDateFormat.format(new Date()),"yyyy-MM-dd HH");
+        DateTime nowDate = DateUtil.parse(simpleDateFormat.format(new Date()),FORMAT_PARSE);
         amountInfo.setUpdTime(nowDate);
         amountService.updateAmountInfo(amountInfo);
-        return "redirect:index" + "?userId="+userId+"&username="+username;
+        return "redirect:/user/index" + "?userId="+userId+"&username="+username;
     }
 
     @RequestMapping("/del")
     public String delete(Integer id,int userId,String username){
         amountService.deleteAmountInfoById(id);
-        return "redirect:index" + "?userId="+userId+"&username="+username;
+        return "redirect:/user/index" + "?userId="+userId+"&username="+username;
     }
 
     @Async
