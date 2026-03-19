@@ -1,0 +1,13 @@
+# 忽略所有编译后的 class 文件
+*.class
+
+# 忽略整个构建输出目录 (Maven 项目通常是 target, Gradle 是 build)
+target/
+build/
+
+# 忽略 IDE 个人配置文件
+.idea/
+*.iml
+
+# 忽略日志文件
+*.log

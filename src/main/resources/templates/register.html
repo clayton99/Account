@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户注册</title>
+    <!-- 引入 Bootstrap 样式 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 可选：添加简单的 JavaScript 用于前端密码一致性检查（非必须） -->
+    <script>
+        function validatePassword() {
+            var password = document.getElementById("inputPassword").value;
+            var confirm = document.getElementById("inputConfirmPassword").value;
+            if (password !== confirm) {
+                document.getElementById("passwordError").style.display = "block";
+                return false;
+            } else {
+                document.getElementById("passwordError").style.display = "none";
+                return true;
+            }
+        }
+    </script>
+</head>
+<body class="text-center d-flex align-items-center justify-content-center vh-100">
+<form th:action="@{/user/toRegister}" method="post" onsubmit="return validatePassword()" style="width: 100%; max-width: 330px; padding: 15px; margin: auto;">
+    <h1 class="h3 mb-3 fw-normal">用户注册</h1>
+
+    <!-- 错误消息显示区域（仅在后台返回 msg 时显示） -->
+    <p style="color: red" th:text="${msg}" th:if="${not #strings.isEmpty(msg)}"></p>
+
+    <!-- 用户名 -->
+    <div class="form-floating mb-2">
+        <input type="text" class="form-control" id="inputUsername" name="username" placeholder="用户名" required autofocus>
+        <label for="inputUsername">用户名</label>
+    </div>
+
+    <!-- 用户ID -->
+    <div class="form-floating mb-2">
+        <input type="text" class="form-control" id="inputUserId" name="userId" placeholder="用户ID" required>
+        <label for="inputUserId">用户ID</label>
+    </div>
+
+    <!-- 密码 -->
+    <div class="form-floating mb-2">
+        <input type="password" class="form-control" id="inputPassword" name="password" placeholder="密码" required>
+        <label for="inputPassword">密码</label>
+    </div>
+
+    <!-- 确认密码 -->
+    <div class="form-floating mb-2">
+        <input type="password" class="form-control" id="inputConfirmPassword" name="confirmPassword" placeholder="确认密码" required>
+        <label for="inputConfirmPassword">确认密码</label>
+    </div>
+
+    <!-- 前端密码不一致提示（默认隐藏） -->
+    <div id="passwordError" style="color: red; display: none; margin-bottom: 10px;">两次输入的密码不一致</div>
+
+    <button class="w-100 btn btn-lg btn-primary" type="submit">注册</button>
+    <p class="mt-3 mb-0 text-muted">已有账号？<a href="/user/toLogin">登录</a></p>
+</form>
+</body>
+</html>

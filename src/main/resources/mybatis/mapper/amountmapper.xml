@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xiaoqin.bookkeeping.dao.AmountDao">
+    <select id="selectUserInfoByUserId" resultType="UserAmountInfo">
+        select * from amount where user_id = #{userId} and delFlg = '0' order by cre_time desc;
+    </select>
+
+    <select id="queryUserInfo" parameterType="userInfoQuery" resultType="UserAmountInfo">
+        select * from amount where user_id = #{userId} and delFlg = '0'
+        <if test="userInfoQuery.type != null and userInfoQuery.type != ''" >
+           and type = #{userInfoQuery.type}
+        </if>
+        order by cre_time desc;
+    </select>
+
+    <insert id="insertAmountInfo" parameterType="Amount">
+        insert into amount (`type`,user_id,remark,amount,delFlg,cre_time,upd_time,detail)
+        value
+        (#{userAmountInfo.type},#{userAmountInfo.userId}, #{userAmountInfo.remark},
+        #{userAmountInfo.amount},"0",#{userAmountInfo.creTime},#{userAmountInfo.updTime},#{userAmountInfo.detail});
+    </insert>
+
+    <update id="updateAmountInfo" parameterType="Amount">
+        update amount set type = #{userAmountInfo.type},remark = #{userAmountInfo.remark},
+        amount = #{userAmountInfo.amount},upd_time = #{userAmountInfo.updTime}
+         where id = #{userAmountInfo.id}
+    </update>
+
+    <select id="selectUserInfoById" resultType="UserAmountInfo">
+        select * from amount where id = #{Id} and delFlg = '0';
+    </select>
+
+    <update id="deleteAmountInfoById">
+        update amount set delFlg = '1' where id = #{Id};
+    </update>
+
+    <select id="selectMaxAmountId" resultType="int">
+        select max(id) from amount;
+    </select>
+</mapper>

@@ -1,0 +1,38 @@
+spring:
+  # 数据库链接配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/bookkeeping?useUnicode=true&characterEncoding=UTF8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=UTC
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 123456
+  devtools:
+    restart:
+      #开启热部署
+      enabled: true
+      #热部署重新加载java下面类文件
+      additional-paths: src/main/java
+      #排除静态文件重新部署
+      exclude: static/**
+  #thymeleaf相关缓存
+  thymeleaf:
+    # 设置Thymeleaf模板的前缀
+    prefix: classpath:/templates/
+    # 设置Thymeleaf模板的后缀
+    suffix: .html
+    cache: false
+
+# mybatis配置
+mybatis:
+  check-config-location: true
+  #  mybatis框架配置文件，对mybatis的生命周期起作用
+  #  配置xml路径
+  mapper-locations: "classpath:mybatis/mapper/*.xml"
+  #  配置model包路径 它允许开发者在代码中定义自己的类型别名,这样resultType就不用写类的全路径名称
+  type-aliases-package: "com.xiaoqin.bookkeeping"
+  # 将数据库下划线转换为Java的驼峰格式
+  configuration:
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com.xiaoqin.bookkeeping: debug

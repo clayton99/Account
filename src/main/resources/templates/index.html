@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+</head>
+<body class="text-center">
+<form th:action="@{/user/toLogin}" th:method="post">
+    <div th:if="${userId}==null">
+        <h1>请登录用户</h1>
+        <button type="submit">Sign in</button>
+    </div>
+</form>
+    <div th:if="${userId}!=null">
+        <label>欢迎</label>
+        <td th:text="${username}+'使用记账系统'"></td>
+        <a th:href="@{/add(userId=${userId},username=${username})}" target="_blank">
+            <span lang="EN-US" style="color:red"><span lang="EN-US">新增页面</span></span>
+        </a>
+<!--        可以用js来调换action，这样可以实现同样的效果。-->
+        <table th:if="${userAmountInfos != null && !userAmountInfos.isEmpty()}" class="disabled table">
+            <div>
+                <tr>
+                    <form th:action="@{/user/index}" th:method="post">
+                    <laber>用途</laber>
+                    <input type="text" id="type" name="type">
+                    <laber>时间</laber>
+                    <input type="date" id="startTime" name="startTime">-<input type="date" id="endTime" name="endTime">
+                    <input type="hidden" id="userId" name="userId" th:value="${userId}">
+                    <input type="hidden" id="username" name="username" th:value="${username}">
+                    <button type="submit">查询</button>
+                    </form>
+                </tr>
+            </div>
+            <tr>
+                <td>用途</td>
+                <td>创建时间</td>
+                <td>修改时间</td>
+                <td>备注</td>
+                <td>金额</td>
+                <td>明细</td>
+            </tr>
+            <tr th:each="amountInfo : ${userAmountInfos}">
+                <td th:text="${amountInfo.type}">1</td>
+                <td th:text="${#dates.format(amountInfo.creTime,'yyyy-MM-dd HH')}">2</td>
+                <td th:text="${#dates.format(amountInfo.updTime,'yyyy-MM-dd HH')}">3</td>
+                <td th:text="${amountInfo.remark}"><4/td>
+                <td th:text="${amountInfo.amount}">5</td>
+                <td th:text="${amountInfo.detail}">5</td>
+                <td>
+                    <a th:href="@{getAmountInfo(id=${amountInfo.id},userId=${userId},username=${username})}">更新</a>
+                    <a th:href="@{del(id=${amountInfo.id},userId=${userId},username=${username})}">删除</a>
+                </td>
+            </tr>
+            <tr>
+                <td>total</td>
+                <td th:text="${total}">total</td>
+            </tr>
+        </table>
+    </div>
+
+</body>
+</html>
