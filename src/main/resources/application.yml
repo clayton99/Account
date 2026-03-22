@@ -21,6 +21,39 @@ spring:
     suffix: .html
     cache: false
 
+  # 邮件发送
+  mail:
+    host: smtp.qq.com                # 邮件服务器主机
+    port: 587                         # 端口（QQ邮箱SMTP使用587或465）
+    username: 2573493170@qq.com       # 你的邮箱地址
+    password: fhoqbhggvqlmdhjb # 邮箱授权码（不是登录密码）
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  redis:
+    # Redis 服务器地址
+    host: 192.168.91.180  # 若为远程服务器，填 IP 如 192.168.1.100
+    # Redis 端口
+    port: 6379
+    # 密码（若 Redis 无密码，注释此行）
+    password: 123456
+    # 数据库索引（默认 0）
+    database: 0
+    # 连接池配置
+    lettuce:
+      pool:
+        # 最大连接数
+        max-active: 8
+        # 最大空闲连接
+        max-idle: 8
+        # 最小空闲连接
+        min-idle: 0
+    # 连接超时时间（毫秒）
+    timeout: 10000
+
 # mybatis配置
 mybatis:
   check-config-location: true
@@ -36,3 +69,4 @@ mybatis:
 logging:
   level:
     com.xiaoqin.bookkeeping: debug
+

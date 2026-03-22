@@ -1,24 +1,29 @@
 package com.xiaoqin.bookkeeping.controller;
 
 import cn.hutool.core.util.StrUtil;
+import com.xiaoqin.bookkeeping.entity.Result;
 import com.xiaoqin.bookkeeping.entity.User;
 import com.xiaoqin.bookkeeping.service.AmountService;
 import com.xiaoqin.bookkeeping.service.UserService;
+import com.xiaoqin.bookkeeping.util.SendEmailUtil;
 import com.xiaoqin.bookkeeping.vo.UserAmountInfo;
 import com.xiaoqin.bookkeeping.vo.UserInfo;
 import com.xiaoqin.bookkeeping.vo.UserInfoQuery;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.util.StringUtils;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.security.SecureRandom;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 
 @Controller
@@ -30,6 +35,14 @@ public class indexController {
 
     @Autowired
     AmountService amountService;
+
+    @Autowired
+    SendEmailUtil sendEmailUtil;
+
+    @Autowired
+    private RedisTemplate<String, Object> redisTemplate;
+
+    final static String REDIS_CODE_KEY = "sendEmailKey";
 
     @RequestMapping("/index")
     public String index(String username, int userId, Model model,@ModelAttribute UserInfoQuery userInfoQuery) throws InterruptedException {
@@ -87,10 +100,80 @@ public class indexController {
         return "redirect:/user/index" + "?userId=" + user.getUserId() + "&username=" + user.getUsername();
     }
 
-    @RequestMapping("/toRegister")
-    public String registerController(@ModelAttribute UserInfo info) {
+    /**
+     * 密码登录
+     * @param info
+     * @param model
+     * @return
+     */
+    @RequestMapping("/register/pwd")
+    @ResponseBody
+    public Result<UserInfo> registerController(@RequestBody UserInfo info) {
+        // 1.判断用户是否已经存在
+        Integer userByUserName = userService.getUserByUserName(info.getUsername());
+        if(userByUserName != null && userByUserName != 0 ){
+            return Result.fail(500,"用户已存在"); // 注册页面视图名
+        }
         userService.insertUserInfo(info);
-        return "redirect:/user/index" + "?userId=" + info.getUserId() + "&username=" + info.getUsername();
+        return Result.success(info);
+    }
+
+    /**
+     * 发送短信验证码
+     * @param paramMap
+     * @return
+     */
+    @RequestMapping("/sendCode")
+    @ResponseBody
+    public Result<String> sendCode(@RequestBody Map<String, String> paramMap) {
+        String code = "";
+        // 1. 创建加密安全的随机数实例
+        SecureRandom secureRandom = new SecureRandom();
+
+        // 2. 生成六位随机数
+        int sixDigits = 100000 + secureRandom.nextInt(900000);
+        code = String.valueOf(sixDigits);
+        // 拼接email和code用于登录
+        redisTemplate.opsForValue().set(REDIS_CODE_KEY, paramMap.get("email") + "-" +code, 10, TimeUnit.MINUTES);
+        sendEmailUtil.sendEmail(paramMap.get("email"), code);
+
+        return Result.success(code);
+    }
+
+    /**
+     * 邮箱验证码登录
+     * @param paramMap
+     * @return
+     */
+    @RequestMapping("/register/code")
+    @ResponseBody
+    public Result<UserInfo> loginCode(@RequestBody Map<String, String> paramMap) {
+        String email = paramMap.get("email");
+        String code = paramMap.get("code");
+        String codeKey = (String) redisTemplate.opsForValue().get(REDIS_CODE_KEY);
+        if(StrUtil.isBlank(codeKey)){
+            return Result.fail(500,"验证码已过时，请重新发送");
+        }
+        List emailAndCode = Arrays.asList(codeKey.split("-"));
+        // 验证码通过
+        if(emailAndCode.get(0).equals(email) && emailAndCode.get(1).equals(code)){
+            UserInfo userInfo = new UserInfo();
+            userInfo.setEmail(email);
+            // 随机生成userName
+            String userName = UUID.randomUUID().toString().substring(10);
+            userInfo.setUsername(userName);
+            // 根据邮箱查询用户是否已经存在，如果存在则返回用户信息，否则注册用户
+            UserInfo user = userService.selectUserByEmail(email);
+            if(user != null){
+                userInfo = user;
+            } else {
+                userService.insertUserInfo(userInfo);
+                userInfo.setUserId(userInfo.getUserId());
+            }
+            return Result.success(userInfo);
+        }
+
+        return Result.fail(500,"验证码已过时，请重新发送");
     }
 
     @RequestMapping("/register/page")

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>登录 - 会员特惠</title>
+    <title>注册 - 会员特惠</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome 6 -->
@@ -13,7 +13,7 @@
             background: linear-gradient(145deg, #f0f2f5 0%, #e6e9f0 100%);
             font-family: 'Segoe UI', system-ui, -apple-system, 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
         }
-        .login-card {
+        .register-card {
             max-width: 460px;
             width: 100%;
             background: #ffffff;
@@ -23,7 +23,7 @@
             padding: 2rem 1.8rem 2rem 1.8rem;
         }
         @media (max-width: 480px) {
-            .login-card {
+            .register-card {
                 padding: 1.8rem 1.2rem;
                 border-radius: 28px;
                 margin: 1rem;
@@ -57,7 +57,7 @@
             font-weight: 600;
             color: #0f172a;
         }
-        .login-tabs {
+        .register-tabs {
             display: flex;
             gap: 12px;
             background: #f1f5f9;
@@ -95,6 +95,8 @@
             background-color: #f8fafc;
             border: 1px solid #e2edf2;
             transition: 0.2s;
+            display: flex;
+            align-items: center;
         }
         .input-group-custom:focus-within {
             border-color: #3b82f6;
@@ -105,11 +107,29 @@
             border: none;
             padding: 0.85rem 1rem;
             font-size: 0.95rem;
+            flex: 1;
         }
         .form-control-clean:focus {
             background: #ffffff;
             box-shadow: none;
             border-color: transparent;
+        }
+        .input-icon {
+            width: 40px;
+            display: flex;
+            justify-content: center;
+            color: #6c7a91;
+        }
+        .toggle-password {
+            cursor: pointer;
+            width: 40px;
+            display: flex;
+            justify-content: center;
+            color: #6c7a91;
+            transition: 0.2s;
+        }
+        .toggle-password:hover {
+            color: #1e293b;
         }
         .btn-send-code {
             white-space: nowrap;
@@ -130,7 +150,7 @@
             opacity: 0.6;
             cursor: not-allowed;
         }
-        .login-btn {
+        .register-btn {
             background: #000000;
             border: none;
             padding: 0.8rem;
@@ -140,7 +160,7 @@
             transition: all 0.25s;
             margin-top: 0.5rem;
         }
-        .login-btn:hover {
+        .register-btn:hover {
             background: #1e293b;
             transform: translateY(-1px);
             box-shadow: 0 8px 18px rgba(0,0,0,0.1);
@@ -196,18 +216,30 @@
         .divider::after {
             margin-left: 1rem;
         }
-        .auto-register {
-            font-size: 0.7rem;
-            color: #6c7a91;
-            text-align: center;
-            background: #f8fafc;
-            padding: 8px 12px;
-            border-radius: 24px;
+        .toast-message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            z-index: 9999;
+            backdrop-filter: blur(8px);
+            pointer-events: none;
+            transition: 0.2s;
+            white-space: nowrap;
         }
-        .forgot-link {
-            font-size: 0.75rem;
-            text-decoration: none;
-            color: #3b82f6;
+        .login-hint {
+            font-size: 0.7rem;
+            color: #5f7d9c;
+            margin-top: 5px;
+            margin-bottom: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
         .error-msg {
             font-size: 0.7rem;
@@ -227,91 +259,110 @@
             font-size: 1rem;
             font-weight: bold;
         }
-        .toast-message {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0,0,0,0.8);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 40px;
-            font-size: 0.9rem;
-            z-index: 9999;
-            backdrop-filter: blur(8px);
-            pointer-events: none;
-            transition: 0.2s;
-            white-space: nowrap;
+        .login-link {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+        .login-link a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
         }
     </style>
 </head>
 <body class="d-flex align-items-center justify-content-center vh-100">
-<div class="login-card">
-    <!-- 返回快速登录头部 -->
+<div class="register-card">
+    <!-- 返回头部 -->
     <div class="back-header">
         <div class="back-icon" id="backBtn">
             <i class="fas fa-arrow-left"></i>
         </div>
-        <span>快速登录</span>
+        <span>会员注册</span>
     </div>
 
-    <!-- 双tab切换：密码登录 / 邮箱验证码登录 -->
-    <div class="login-tabs">
-        <button class="tab-btn active" id="tabPasswordLogin">密码登录</button>
-        <button class="tab-btn" id="tabEmailCodeLogin">验证码登录</button>
+    <!-- 双tab切换：密码注册 / 验证码注册 -->
+    <div class="register-tabs">
+        <button class="tab-btn active" id="tabPwdReg">密码注册</button>
+        <button class="tab-btn" id="tabCodeReg">验证码注册</button>
     </div>
 
-    <!-- 密码登录面板 -->
-    <div id="passwordPanel" class="form-panel">
+    <!-- 密码注册面板（用户名 + 密码 + 确认密码 + 小眼睛） -->
+    <div id="pwdRegPanel" class="form-panel">
         <div class="mb-3">
-            <div class="input-group-custom d-flex align-items-center ps-2">
-                <i class="fas fa-envelope text-secondary mx-2" style="font-size: 1rem;"></i>
-                <input type="email" class="form-control form-control-clean" id="loginEmail" placeholder="账号" autocomplete="email">
+            <div class="input-group-custom">
+                <div class="input-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <input type="text" class="form-control form-control-clean" id="username" placeholder="用户名" autocomplete="username">
+            </div>
+            <div class="login-hint">
+                <i class="fas fa-info-circle"></i> 2~20位字母、数字、中文、下划线或点
             </div>
         </div>
-        <div class="mb-2">
-            <div class="input-group-custom d-flex align-items-center ps-2">
-                <i class="fas fa-lock text-secondary mx-2" style="font-size: 1rem;"></i>
-                <input type="password" class="form-control form-control-clean" id="loginPassword" placeholder="密码" autocomplete="current-password">
+        <div class="mb-3">
+            <div class="input-group-custom">
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <input type="password" class="form-control form-control-clean" id="password" placeholder="密码" autocomplete="new-password">
+                <div class="toggle-password" data-target="password">
+                    <i class="far fa-eye-slash"></i>
+                </div>
             </div>
-            <div class="text-end mt-1">
-                <a href="#" class="forgot-link" id="forgotPwdLink">忘记密码？</a>
+            <div class="login-hint">
+                <i class="fas fa-lock"></i> 至少6位字符
+            </div>
+        </div>
+        <div class="mb-3">
+            <div class="input-group-custom">
+                <div class="input-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <input type="password" class="form-control form-control-clean" id="confirmPassword" placeholder="确认密码" autocomplete="off">
+                <div class="toggle-password" data-target="confirmPassword">
+                    <i class="far fa-eye-slash"></i>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- 邮箱验证码登录面板 -->
-    <div id="codePanel" class="form-panel hide-panel">
+    <!-- 验证码注册面板（邮箱 + 验证码） -->
+    <div id="codeRegPanel" class="form-panel hide-panel">
         <div class="mb-3">
-            <div class="input-group-custom d-flex align-items-center ps-2">
-                <i class="fas fa-envelope text-secondary mx-2" style="font-size: 1rem;"></i>
+            <div class="input-group-custom">
+                <div class="input-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
                 <input type="email" class="form-control form-control-clean" id="codeEmail" placeholder="邮箱地址" autocomplete="off">
             </div>
         </div>
         <div class="mb-3">
             <div class="d-flex gap-2 align-items-center">
-                <div class="input-group-custom flex-grow-1 d-flex align-items-center ps-2">
-                    <i class="fas fa-key text-secondary mx-2"></i>
+                <div class="input-group-custom flex-grow-1">
+                    <div class="input-icon">
+                        <i class="fas fa-key"></i>
+                    </div>
                     <input type="text" class="form-control form-control-clean" id="smsCode" placeholder="验证码" autocomplete="off">
                 </div>
                 <button class="btn btn-send-code" id="getCodeBtn" style="height: 48px;">获取验证码</button>
             </div>
-            <div id="codeErrorMessage" class="error-msg"></div>
+            <div id="codeErrorMsg" class="error-msg"></div>
         </div>
     </div>
 
-    <!-- 会员优惠文案区域 -->
+    <!-- 会员优惠文案 -->
     <div class="d-flex justify-content-between align-items-center my-3">
         <div class="privilege-tag">
-            <i class="fas fa-gem" style="font-size: 0.65rem;"></i> 登录可享会员特惠价
+            <i class="fas fa-gem" style="font-size: 0.65rem;"></i> 注册即享会员特惠
         </div>
         <div class="privilege-tag bg-white border">
-            <i class="fas fa-gift"></i> 新朋友享专属特惠
+            <i class="fas fa-gift"></i> 新用户专属礼包
         </div>
     </div>
 
-    <!-- 登录按钮 -->
-    <button class="btn btn-primary w-100 login-btn" id="loginBtn">登录</button>
+    <!-- 注册按钮 -->
+    <button class="btn btn-primary w-100 register-btn" id="registerBtn">立即注册</button>
 
     <!-- 协议勾选 -->
     <div class="d-flex align-items-center justify-content-center gap-2 mt-3 agreement">
@@ -322,58 +373,57 @@
         <a href="#" id="privacyTerms">《隐私条款》</a>
     </div>
 
-    <!-- 未注册自动注册提示 -->
-    <div class="auto-register mt-2">
-        <i class="fas fa-mobile-alt me-1"></i> 未注册过的邮箱，我们将自动帮您注册账号
+    <!-- 已有账号入口 -->
+    <div class="login-link">
+        已有账号？ <a href="#" id="goToLogin">去登录</a>
     </div>
 
-    <!-- 其他方式登录 -->
-    <div class="divider">其他方式登录</div>
+    <!-- 其他方式注册 -->
+    <div class="divider">其他方式注册</div>
     <div class="other-login-icons d-flex justify-content-center align-items-center gap-3">
         <i class="fab fa-weixin"></i>
         <i class="fab fa-qq"></i>
         <div class="icon-zhifu" id="zhifuIcon">支</div>
         <i class="fab fa-apple"></i>
     </div>
-    <p class="text-center text-muted mt-3 mb-0 small">登录即代表您同意账号自动服务条款</p>
+    <p class="text-center text-muted mt-3 mb-0 small">注册即代表您同意账号自动服务条款</p>
 </div>
 
 <script>
     // ======================== 后端接口配置（请根据实际部署修改） ========================
-    // 发送验证码接口
-    const SEND_CODE_URL = '/user/sendCode';          // POST { email: string }
-    // 验证码登录接口
-    const CODE_LOGIN_URL = '/user/login/code';       // POST { email: string, code: string }
-    // 密码登录接口
-    const PWD_LOGIN_URL = '/user/toRegister';    // POST { email: string, password: string }
+    const SEND_CODE_URL = '/user/sendCode';
+    const PWD_REGISTER_URL = '/user/register/pwd';
+    const CODE_REGISTER_URL = '/user/register/code';
 
     // ======================== DOM 元素 ========================
-    const tabPassword = document.getElementById('tabPasswordLogin');
-    const tabCode = document.getElementById('tabEmailCodeLogin');
-    const passwordPanel = document.getElementById('passwordPanel');
-    const codePanel = document.getElementById('codePanel');
-    const loginEmail = document.getElementById('loginEmail');
-    const loginPassword = document.getElementById('loginPassword');
+    const tabPwd = document.getElementById('tabPwdReg');
+    const tabCode = document.getElementById('tabCodeReg');
+    const pwdPanel = document.getElementById('pwdRegPanel');
+    const codePanel = document.getElementById('codeRegPanel');
+    // 密码注册字段
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    // 验证码注册字段
     const codeEmail = document.getElementById('codeEmail');
-    const smsCodeInput = document.getElementById('smsCode');
+    const smsCode = document.getElementById('smsCode');
     const getCodeBtn = document.getElementById('getCodeBtn');
-    const loginBtn = document.getElementById('loginBtn');
+    const codeErrorMsg = document.getElementById('codeErrorMsg');
+    // 公共
+    const registerBtn = document.getElementById('registerBtn');
     const agreeCheckbox = document.getElementById('agreeCheckbox');
-    const forgotLink = document.getElementById('forgotPwdLink');
     const userProtocol = document.getElementById('userProtocol');
     const privacyTerms = document.getElementById('privacyTerms');
     const backBtn = document.getElementById('backBtn');
     const zhifuIcon = document.getElementById('zhifuIcon');
-    const codeErrorMessage = document.getElementById('codeErrorMessage');
+    const goToLogin = document.getElementById('goToLogin');
 
-    // 状态
-    let activeTab = 'password';        // 'password' or 'code'
+    let activeTab = 'pwd'; // 'pwd' or 'code'
     let countdown = 0;
     let timerInterval = null;
 
-    // 通用提示函数（非阻塞）
+    // 通用提示
     function showMessage(msg, isError = true) {
-        // 创建临时toast
         const toast = document.createElement('div');
         toast.className = 'toast-message';
         toast.innerText = msg;
@@ -385,12 +435,10 @@
         }, 2500);
     }
 
-    // 显示错误信息到特定区域
     function setCodeError(msg) {
-        codeErrorMessage.innerText = msg || '';
+        codeErrorMsg.innerText = msg || '';
     }
 
-    // 倒计时更新按钮状态
     function updateCodeButtonState() {
         if (countdown > 0) {
             getCodeBtn.disabled = true;
@@ -429,8 +477,39 @@
         return emailPattern.test(email);
     }
 
+    // 用户名格式校验（2~20位字母数字中文下划线点）
+    function isValidUsername(username) {
+        if (!username) return false;
+        const trimmed = username.trim();
+        if (trimmed.length < 2 || trimmed.length > 20) return false;
+        const usernamePattern = /^[\u4e00-\u9fa5a-zA-Z0-9_.]+$/;
+        return usernamePattern.test(trimmed);
+    }
+
+    // 密码强度（至少6位）
+    function isValidPassword(pwd) {
+        return pwd && pwd.length >= 6;
+    }
+
+    // 小眼睛功能：切换密码可见性
+    function initTogglePassword() {
+        const toggleBtns = document.querySelectorAll('.toggle-password');
+        toggleBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                const input = document.getElementById(targetId);
+                if (input) {
+                    const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                    input.setAttribute('type', type);
+                    const icon = this.querySelector('i');
+                    icon.classList.toggle('fa-eye-slash');
+                    icon.classList.toggle('fa-eye');
+                }
+            });
+        });
+    }
+
     // ======================== 后端接口调用 ========================
-    // 发送验证码（后端返回验证码，前端可展示方便测试，实际生产中不应直接展示）
     async function requestSendCode(email) {
         try {
             const response = await fetch(SEND_CODE_URL, {
@@ -439,15 +518,13 @@
                 body: JSON.stringify({ email })
             });
             const result = await response.json();
-            // 约定返回格式: { code: 200, message: "success", data: { verificationCode: "123456" } }
             if (response.ok && (result.code === 200 || result.success)) {
-                // 如果后端返回验证码，可以展示便于测试（用户仍需手动输入）
                 if (result.data && result.data.verificationCode) {
                     showMessage(`验证码已发送至 ${email}（演示码：${result.data.verificationCode}）`, false);
                 } else {
                     showMessage(`验证码已发送至 ${email}，请查收`, false);
                 }
-                return { success: true, data: result.data };
+                return { success: true };
             } else {
                 const errMsg = result.message || '发送验证码失败';
                 showMessage(errMsg, true);
@@ -460,84 +537,65 @@
         }
     }
 
-    // 验证码登录
-    async function requestCodeLogin(email, code) {
+    async function requestPwdRegister(username, password) {
         try {
-            const response = await fetch(CODE_LOGIN_URL, {
+            const response = await fetch(PWD_REGISTER_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const result = await response.json();
+            if (response.ok && (result.code === 200 || result.success)) {
+                showMessage(`注册成功！欢迎 ${username}`, false);
+                const info = result.data || {};
+                const userId = info.userId || '';
+                const usernameBack = info.username || username;
+                setTimeout(() => {
+                    window.location.href = `/user/index?userId=${encodeURIComponent(userId)}&username=${encodeURIComponent(usernameBack)}`;
+                }, 1500);
+                return true;
+            } else {
+                const errMsg = result.message || '注册失败，用户名可能已存在';
+                showMessage(errMsg, true);
+                return false;
+            }
+        } catch (error) {
+            console.error('密码注册网络错误:', error);
+            showMessage('网络异常，请稍后重试', true);
+            return false;
+        }
+    }
+
+    async function requestCodeRegister(email, code) {
+        try {
+            const response = await fetch(CODE_REGISTER_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, code })
             });
             const result = await response.json();
             if (response.ok && (result.code === 200 || result.success)) {
-                showMessage(`登录成功！欢迎回来，${result.data}`, false);
-                // 1. 安全获取data，兜底为空对象（避免info为undefined）
+                showMessage(`注册成功！欢迎 ${email}`, false);
                 const info = result.data || {};
-                console.log(info);
-                // 2. JS正确访问属性，加默认值兜底
                 const userId = info.userId || '';
-                const username = info.username || '';
-
-                // 3. URL参数编码（兼容中文/特殊字符）
-                const encodedUserId = encodeURIComponent(userId);
-                const encodedUsername = encodeURIComponent(username);
-
-                console.log("准备跳转，参数：", { userId, username }); // 调试用
-
-                // 4. 拼接URL并跳转（修复核心语法错误）
-                window.location.href = `/user/index?userId=${encodedUserId}&username=${encodedUsername}`;
+                const username = info.username || email.split('@')[0];
+                setTimeout(() => {
+                    window.location.href = `/user/index?userId=${encodeURIComponent(userId)}&username=${encodeURIComponent(username)}`;
+                }, 1500);
+                return true;
             } else {
                 const errMsg = result.message || '验证码错误或已过期';
                 showMessage(errMsg, true);
                 return false;
             }
         } catch (error) {
-            console.error('验证码登录网络错误:', error);
-            showMessage('登录失败，请检查网络', true);
-            return false;
-        }
-    }
-
-    // 密码登录
-    async function requestPasswordLogin(email, password) {
-        try {
-            const response = await fetch(PWD_LOGIN_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
-            });
-            const result = await response.json();
-            if (response.ok && (result.code === 200 || result.success)) {
-                showMessage(`登录成功！欢迎回来，${result.data}`, false);
-                // 1. 安全获取data，兜底为空对象（避免info为undefined）
-                const info = result.data || {};
-                console.log(info);
-                // 2. JS正确访问属性，加默认值兜底
-                const userId = info.userId || '';
-                const username = info.username || '';
-
-                // 3. URL参数编码（兼容中文/特殊字符）
-                const encodedUserId = encodeURIComponent(userId);
-                const encodedUsername = encodeURIComponent(username);
-
-                console.log("准备跳转，参数：", { userId, username }); // 调试用
-
-                // 4. 拼接URL并跳转（修复核心语法错误）
-                window.location.href = `/user/index?userId=${encodedUserId}&username=${encodedUsername}`;
-            } else {
-                const errMsg = result.message || '邮箱或密码错误';
-                showMessage(errMsg, true);
-                return false;
-            }
-        } catch (error) {
-            console.error('密码登录网络错误:', error);
-            showMessage('登录失败，请检查网络', true);
+            console.error('验证码注册网络错误:', error);
+            showMessage('网络异常，请稍后重试', true);
             return false;
         }
     }
 
     // ======================== 核心业务逻辑 ========================
-    // 获取验证码按钮点击
     async function onGetCode() {
         const email = codeEmail.value.trim();
         if (!email) {
@@ -545,7 +603,7 @@
             return;
         }
         if (!isValidEmail(email)) {
-            setCodeError('邮箱格式不正确，请填写正确邮箱');
+            setCodeError('邮箱格式不正确');
             return;
         }
         if (countdown > 0) {
@@ -553,25 +611,50 @@
             return;
         }
         setCodeError('');
-        // 调用发送验证码接口
         const result = await requestSendCode(email);
         if (result.success) {
-            // 发送成功，开始60秒倒计时
             startCountdown(60);
-            // 清空验证码输入框的错误提示
-            setCodeError('');
         } else {
-            // 发送失败，不清空倒计时，但可以提示错误，不启动倒计时
-            if (result.error) {
-                setCodeError(result.error);
-            }
+            if (result.error) setCodeError(result.error);
         }
     }
 
-    // 验证码登录主逻辑
-    async function doCodeLogin() {
+    async function doPwdRegister() {
+        const username = usernameInput.value.trim();
+        const pwd = passwordInput.value.trim();
+        const confirmPwd = confirmPasswordInput.value.trim();
+
+        if (!username) {
+            showMessage('请填写用户名', true);
+            return false;
+        }
+        if (!isValidUsername(username)) {
+            showMessage('用户名格式：2~20位字母、数字、中文、下划线或点', true);
+            return false;
+        }
+        if (!pwd) {
+            showMessage('请填写密码', true);
+            return false;
+        }
+        if (!isValidPassword(pwd)) {
+            showMessage('密码长度至少6位', true);
+            return false;
+        }
+        if (pwd !== confirmPwd) {
+            showMessage('两次输入的密码不一致', true);
+            return false;
+        }
+        if (!agreeCheckbox.checked) {
+            showMessage('请阅读并同意《用户协议》和《隐私条款》', true);
+            return false;
+        }
+
+        return await requestPwdRegister(username, pwd);
+    }
+
+    async function doCodeRegister() {
         const email = codeEmail.value.trim();
-        const code = smsCodeInput.value.trim();
+        const code = smsCode.value.trim();
 
         if (!email) {
             showMessage('请输入邮箱地址', true);
@@ -586,56 +669,27 @@
             return false;
         }
         if (!agreeCheckbox.checked) {
-            showMessage('请先阅读并同意《用户协议》和《隐私条款》', true);
+            showMessage('请阅读并同意《用户协议》和《隐私条款》', true);
             return false;
         }
 
-        const success = await requestCodeLogin(email, code);
-        if (success) {
-            // 登录成功可做跳转或其他处理
-            return true;
+        return await requestCodeRegister(email, code);
+    }
+
+    async function handleRegister() {
+        if (activeTab === 'pwd') {
+            await doPwdRegister();
         } else {
-            return false;
+            await doCodeRegister();
         }
     }
 
-    // 密码登录主逻辑
-    async function doPasswordLogin() {
-        const email = loginEmail.value.trim();
-        const pwd = loginPassword.value.trim();
-
-        if (!email) {
-            showMessage('请输入账号', true);
-            return false;
-        }
-        if (!pwd) {
-            showMessage('请输入密码', true);
-            return false;
-        }
-        if (!agreeCheckbox.checked) {
-            showMessage('请先同意《用户协议》和《隐私条款》', true);
-            return false;
-        }
-
-        const success = await requestPasswordLogin(email, pwd);
-        return success;
-    }
-
-    // 总登录入口
-    async function handleLogin() {
-        if (activeTab === 'password') {
-            await doPasswordLogin();
-        } else {
-            await doCodeLogin();
-        }
-    }
-
-    // ======================== UI 切换 ========================
-    function switchToPasswordTab() {
-        activeTab = 'password';
-        tabPassword.classList.add('active');
+    // UI切换
+    function switchToPwdTab() {
+        activeTab = 'pwd';
+        tabPwd.classList.add('active');
         tabCode.classList.remove('active');
-        passwordPanel.classList.remove('hide-panel');
+        pwdPanel.classList.remove('hide-panel');
         codePanel.classList.add('hide-panel');
         setCodeError('');
     }
@@ -643,65 +697,45 @@
     function switchToCodeTab() {
         activeTab = 'code';
         tabCode.classList.add('active');
-        tabPassword.classList.remove('active');
+        tabPwd.classList.remove('active');
         codePanel.classList.remove('hide-panel');
-        passwordPanel.classList.add('hide-panel');
+        pwdPanel.classList.add('hide-panel');
         setCodeError('');
     }
 
-    // ======================== 其他交互 ========================
-    function onForgotPassword() {
-        showMessage('演示功能：请通过邮箱找回密码，请联系客服或点击重置邮件。', false);
-    }
-
+    // 其他交互
     function onUserProtocol() {
         showMessage('《用户协议》\n欢迎使用本平台，您需遵守相关法律法规及服务条款。', false);
     }
     function onPrivacyTerms() {
         showMessage('《隐私条款》\n我们重视您的数据安全，将严格保护您的个人信息。', false);
     }
-
     function otherLogin(type) {
-        showMessage(`「${type}」登录方式暂未接入，演示模式敬请期待。`, true);
+        showMessage(`「${type}」注册方式暂未接入，敬请期待。`, true);
     }
-
     function onBack() {
-        showMessage('返回上一页（演示交互）', false);
-        // window.history.back();
+        window.location.href = '/user/toLogin';
+    }
+    function onGoToLogin() {
+        window.location.href = '/user/toLogin';
     }
 
-    // 邮箱变更时提醒重新获取验证码
-    function bindCodeEmailChange() {
-        codeEmail.addEventListener('input', function() {
-            // 如果倒计时还在，不干扰，但是清除错误提示
+    function bindEmailChange() {
+        codeEmail.addEventListener('input', () => {
             setCodeError('');
         });
     }
 
     // ======================== 初始化 ========================
     function init() {
-        // 绑定tab事件
-        tabPassword.addEventListener('click', switchToPasswordTab);
+        tabPwd.addEventListener('click', switchToPwdTab);
         tabCode.addEventListener('click', switchToCodeTab);
-        // 登录按钮
-        loginBtn.addEventListener('click', handleLogin);
-        // 获取验证码
+        registerBtn.addEventListener('click', handleRegister);
         getCodeBtn.addEventListener('click', onGetCode);
-        // 忘记密码
-        forgotLink.addEventListener('click', (e) => {
-            e.preventDefault();
-            onForgotPassword();
-        });
-        // 协议相关
-        userProtocol.addEventListener('click', (e) => {
-            e.preventDefault();
-            onUserProtocol();
-        });
-        privacyTerms.addEventListener('click', (e) => {
-            e.preventDefault();
-            onPrivacyTerms();
-        });
-        // 其他登录方式
+        userProtocol.addEventListener('click', (e) => { e.preventDefault(); onUserProtocol(); });
+        privacyTerms.addEventListener('click', (e) => { e.preventDefault(); onPrivacyTerms(); });
+        backBtn.addEventListener('click', onBack);
+        goToLogin.addEventListener('click', (e) => { e.preventDefault(); onGoToLogin(); });
         const wechatIcon = document.querySelector('.fa-weixin');
         const qqIcon = document.querySelector('.fa-qq');
         const appleIcon = document.querySelector('.fa-apple');
@@ -709,15 +743,10 @@
         if (qqIcon) qqIcon.addEventListener('click', () => otherLogin('QQ'));
         if (appleIcon) appleIcon.addEventListener('click', () => otherLogin('Apple'));
         if (zhifuIcon) zhifuIcon.addEventListener('click', () => otherLogin('支付宝'));
-        // 返回按钮
-        backBtn.addEventListener('click', onBack);
-        // 邮箱变更提醒
-        bindCodeEmailChange();
-        // 默认激活密码登录
-        switchToPasswordTab();
-        // 倒计时初始
-        countdown = 0;
+        bindEmailChange();
         updateCodeButtonState();
+        initTogglePassword(); // 初始化小眼睛功能
+        console.log('注册页面已加载，密码注册包含确认密码和小眼睛');
     }
 
     init();

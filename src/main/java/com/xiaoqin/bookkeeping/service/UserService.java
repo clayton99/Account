@@ -13,4 +13,9 @@ public interface UserService {
     CompletableFuture<Integer> insertUser(User user);
 
     int insertUserInfo(UserInfo info);
+
+    Integer getUserByUserName(String username);
+
+    UserInfo selectUserByEmail(String email);
+
 }

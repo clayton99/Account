@@ -14,4 +14,7 @@ public interface UserDao {
 
     int insertUserInfo(@Param("User") UserInfo user);
 
+    Integer getUserByUserName(@Param("username") String username);
+
+    UserInfo selectUserByEmail(String email);
 }

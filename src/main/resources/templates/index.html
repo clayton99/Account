@@ -23,7 +23,6 @@
             color: #1e293b;
         }
 
-        /* 主卡片容器 */
         .glass-card {
             max-width: 1300px;
             width: 100%;
@@ -37,7 +36,6 @@
             border: 1px solid rgba(255,255,255,0.5);
         }
 
-        /* 标题与欢迎区域 */
         .hero-section {
             margin-bottom: 2rem;
             display: flex;
@@ -70,7 +68,6 @@
             color: #0f172a;
         }
 
-        /* 新增页面按钮 */
         .btn-primary {
             background: #b91c1c;
             color: white;
@@ -96,7 +93,32 @@
             color: white;
         }
 
-        /* 登录提示卡片 */
+        /* 退出按钮样式 */
+        .btn-logout {
+            background: #64748b;
+            color: white;
+            padding: 0.7rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 1rem;
+            letter-spacing: 0.3px;
+            border: 1px solid #475569;
+            box-shadow: 0 6px 14px rgba(100,116,139,0.3);
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-logout:hover {
+            background: #475569;
+            box-shadow: 0 10px 18px rgba(71,85,105,0.4);
+            transform: scale(1.02);
+            text-decoration: none;
+            color: white;
+        }
+
         .login-prompt {
             background: #e6f0ff;
             border-radius: 48px;
@@ -134,7 +156,6 @@
             transform: translateY(-2px);
         }
 
-        /* 查询表单 */
         .search-panel {
             background: #f8fafc;
             border-radius: 60px;
@@ -209,7 +230,6 @@
             box-shadow: 0 8px 12px #00000026;
         }
 
-        /* 表格区域 */
         .table-wrapper {
             overflow-x: auto;
             border-radius: 24px;
@@ -250,7 +270,6 @@
             background-color: #f8fafc;
         }
 
-        /* 总额总计行 */
         .total-row {
             background: #f1f4f9;
             font-weight: 700;
@@ -261,7 +280,6 @@
             font-size: 1.1rem;
         }
 
-        /* 操作链接 */
         .action-links a {
             display: inline-block;
             margin-right: 1rem;
@@ -279,9 +297,6 @@
 
         .action-links a:last-child {
             margin-right: 0;
-        }
-
-        .action-links a:last-child {
             color: #b91c1c;
         }
         .action-links a:last-child:hover {
@@ -289,7 +304,6 @@
             border-bottom-color: #7f1d1d;
         }
 
-        /* 空状态提示 */
         .empty-message {
             background: #f1f5f9;
             border-radius: 40px;
@@ -307,27 +321,42 @@
             opacity: 0.5;
         }
 
-        /* ========= 新增样式：单元格居中和竖线分隔 ========= */
+        /* 单元格居中和竖线分隔 */
         th, td {
-            text-align: center;              /* 内容居中 */
-            border-right: 1px solid #d1d9e6; /* 添加列间竖线 */
+            text-align: center;
+            border-right: 1px solid #d1d9e6;
         }
-
-        /* 最后一列去掉右边框，避免多余线条 */
         th:last-child, td:last-child {
             border-right: none;
         }
-
-        /* 保持操作链接之间的间距，并让它们在单元格内居中 */
         .action-links {
             display: flex;
             justify-content: center;
             gap: 0.8rem;
         }
         .action-links a {
-            margin-right: 0; /* 覆盖原有 margin-right */
+            margin-right: 0;
         }
-        /* ========= 新增样式结束 ========= */
+
+        /* 可点击表头样式 */
+        .sortable {
+            cursor: pointer;
+            color: #0f172a;
+            text-decoration: none;
+            display: inline-block;
+            padding: 0 4px;
+        }
+        .sortable:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+        /* 排序箭头占位 */
+        .sortable::after {
+            content: "↕️";
+            font-size: 0.8rem;
+            margin-left: 4px;
+            opacity: 0.5;
+        }
     </style>
 </head>
 <body>
@@ -343,32 +372,42 @@
 
     <!-- 已登录区块 -->
     <div th:if="${userId} != null">
+        <!-- 欢迎区域 + 新增按钮 + 退出按钮 -->
         <div class="hero-section">
             <div class="welcome-badge">
                 <span>✨ 欢迎</span>
                 <span th:text="${username}+' 使用记账系统'">李雷 使用记账系统</span>
             </div>
-            <a th:href="@{/add(userId=${userId},username=${username})}" target="_blank" class="btn-primary">
-                + 新增记账
-            </a>
+            <div style="display: flex; gap: 1rem;">
+                <a th:href="@{/add(userId=${userId},username=${username})}" target="_blank" class="btn-primary">
+                    + 新增记账
+                </a>
+                <!-- 退出按钮，跳转到指定登录页 -->
+                <a href="http://wx.frp.one:56659/user/toLogin" class="btn-logout">
+                    🚪 退出
+                </a>
+            </div>
         </div>
 
-        <!-- 查询表单 -->
+        <!-- 查询表单 (包含排序隐藏字段) -->
         <div class="search-panel">
-            <form th:action="@{/user/index}" th:method="post" style="display: contents;">
+            <form id="searchForm" th:action="@{/user/index}" th:method="post" style="display: contents;">
                 <input type="hidden" id="userId" name="userId" th:value="${userId}">
                 <input type="hidden" id="username" name="username" th:value="${username}">
+                <!-- 排序字段隐藏域，初始值可由后端渲染，这里留空 -->
+                <input type="hidden" id="sortField" name="sortField" th:value="${sortField}">
+                <input type="hidden" id="sortOrder" name="sortOrder" th:value="${sortOrder}">
 
                 <div class="filter-group">
                     <laber>📌 用途</laber>
-                    <input type="text" id="type" name="type" placeholder="例如 餐饮">
+                    <input type="text" id="type" name="type" placeholder="例如 餐饮" th:value="${type}">
                 </div>
 
                 <div class="filter-group date-range">
                     <laber>📅 时间</laber>
-                    <input type="date" id="startTime" name="startTime">
+                    <input type="date" id="startTime" name="startTime" th:value="${startTime}">
                     <span style="color:#64748b; font-weight:400;">—</span>
-                    <input type="date" id="endTime" name="endTime">
+                    <input type="date" id="endTime" name="endTime" th:value="${endTime}">
                 </div>
 
                 <button type="submit" class="btn-query">🔍 查询</button>
@@ -381,10 +420,19 @@
                 <thead>
                 <tr>
                     <th>用途</th>
-                    <th>创建时间</th>
-                    <th>修改时间</th>
+                    <!-- 创建时间列：可点击排序 -->
+                    <th>
+                        <a href="javascript:void(0);" class="sortable" onclick="sort('creTime')">创建时间</a>
+                    </th>
+                    <!-- 修改时间列：可点击排序 -->
+                    <th>
+                        <a href="javascript:void(0);" class="sortable" onclick="sort('updTime')">修改时间</a>
+                    </th>
                     <th>备注</th>
-                    <th>金额</th>
+                    <!-- 金额列：可点击排序 -->
+                    <th>
+                        <a href="javascript:void(0);" class="sortable" onclick="sort('amount')">金额</a>
+                    </th>
                     <th>明细</th>
                     <th>操作</th>
                 </tr>
@@ -423,5 +471,24 @@
         </div>
     </div>
 </div>
+
+<!-- 排序 JavaScript -->
+<script th:inline="javascript">
+    function sort(field) {
+        // 获取当前排序字段和方向
+        var currentField = document.getElementById('sortField').value;
+        var currentOrder = document.getElementById('sortOrder').value;
+        // 决定新的排序方向：如果点击同一字段则反转，否则默认为升序
+        var newOrder = 'asc';
+        if (field === currentField) {
+            newOrder = (currentOrder === 'asc' ? 'desc' : 'asc');
+        }
+        // 设置隐藏字段
+        document.getElementById('sortField').value = field;
+        document.getElementById('sortOrder').value = newOrder;
+        // 提交表单
+        document.getElementById('searchForm').submit();
+    }
+</script>
 </body>
 </html>

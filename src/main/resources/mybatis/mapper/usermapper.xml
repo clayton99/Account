@@ -11,8 +11,16 @@
         insert into `User` (`username`,`userId`,`password`) value (#{User.username},#{User.userId},#{User.password})
     </insert>
 
-    <insert id="insertUserInfo" parameterType="UserInfo" >
-        insert into `User` (`username`,`userId`,`password`) value (#{User.username},#{User.userId},#{User.password})
+    <insert id="insertUserInfo" parameterType="UserInfo" useGeneratedKeys="true" keyProperty="userId" keyColumn="userId">
+        insert into `User` (`username`,`password`,`email`) values (#{User.username},#{User.password},#{User.email})
     </insert>
+
+    <select id="getUserByUserName" resultType="Integer">
+        select count(1) from user where username = #{username}
+    </select>
+
+    <select id="selectUserByEmail" resultType="UserInfo">
+        select * from user where email = #{email}
+    </select>
 
 </mapper>
