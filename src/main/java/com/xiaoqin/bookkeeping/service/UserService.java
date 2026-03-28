@@ -18,4 +18,7 @@ public interface UserService {
 
     UserInfo selectUserByEmail(String email);
 
+    // 压测测试Async默认线程池
+    CompletableFuture<Integer> testAsyncDefaultThreadPool();
+
 }

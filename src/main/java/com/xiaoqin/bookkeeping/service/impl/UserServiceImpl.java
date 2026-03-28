@@ -8,15 +8,12 @@ import com.xiaoqin.bookkeeping.service.UserService;
 import com.xiaoqin.bookkeeping.vo.UserAmountInfo;
 import com.xiaoqin.bookkeeping.vo.UserInfo;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
+
+import static java.lang.Thread.sleep;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -36,7 +33,7 @@ public class UserServiceImpl implements UserService {
     @Async
     public CompletableFuture<Integer> insertUser(User user) {
         try {
-            Thread.sleep(2000);
+            sleep(2000);
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
@@ -63,6 +60,18 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserInfo selectUserByEmail(String email) {
         return userDao.selectUserByEmail(email);
+    }
+
+    @Override
+    @Async
+    public CompletableFuture<Integer> testAsyncDefaultThreadPool() {
+        try {
+            System.out.println("异步任务执行，线程名：" + Thread.currentThread().getName());
+            sleep(30000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+        return CompletableFuture.completedFuture(1);
     }
 
 

@@ -2,7 +2,6 @@ package com.xiaoqin.bookkeeping.controller;
 
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
-import com.xiaoqin.bookkeeping.entity.User;
 import com.xiaoqin.bookkeeping.service.AmountService;
 import com.xiaoqin.bookkeeping.service.UserService;
 import com.xiaoqin.bookkeeping.vo.UserAmountInfo;
@@ -10,16 +9,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalTime;
 import java.util.Date;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 
@@ -48,19 +46,6 @@ public class AmountController {
         userAmountInfo.setUserId(userId);
         userAmountInfo.setUpdTime(nowDate);
         userAmountInfo.setCreTime(nowDate);
-        /**
-         * 目的：测试async事务传播机制
-         * 1.异步方法报错，自己会不会回滚，主线程会不会回滚 :异步方法报错,自己会回滚,但是主线程不会回滚
-         * 如果使用了asunc注解,方法一定要用 CompletableFuture 作为返回值
-         * 2.主线程报错，异步方法会不会回滚 :
-         * 3.异步方法能不能查到主线程新插入的数据
-         * 4.怎么解决这些问题
-         */
-        /**
-         * 测试异步方法能不能查到主线程新插入的数据
-         * （1）插入数据
-         * （2）在异步方法中查询
-         */
         if(userAmountInfo == null || userAmountInfo.getId() == null){
             amountService.insertAmountInfo(userAmountInfo);
             int amountId = amountService.selectMaxAmountId();
@@ -68,19 +53,19 @@ public class AmountController {
         } else {
             amountService.updateAmountInfo(userAmountInfo);
         }
-        User user = new User();
-        user.setUserId(userAmountInfo.getId());
-//        user.setUserId(userId);
-        user.setUsername("test1");
-        CompletableFuture<Integer> future = userService.insertUser(user);
-        try {
-            Integer integer = future.get();
-            System.out.println(integer);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        } catch (ExecutionException e) {
-            e.printStackTrace();
-        }
+//        User user = new User();
+//        user.setUserId(userAmountInfo.getId());
+////        user.setUserId(userId);
+//        user.setUsername("test1");
+//        CompletableFuture<Integer> future = userService.insertUser(user);
+//        try {
+//            Integer integer = future.get();
+//            System.out.println(integer);
+//        } catch (InterruptedException e) {
+//            e.printStackTrace();
+//        } catch (ExecutionException e) {
+//            e.printStackTrace();
+//        }
 //        int i = 1/0;
         //异步方法
 //        TransactionSynchronizationManager.registerSynchronization(
@@ -92,10 +77,33 @@ public class AmountController {
 //                    }
 //                }
 //        );
-        UserAmountInfo userAmountInfo1 = amountService.selectUserInfoById(user.getUserId());
+//        UserAmountInfo userAmountInfo1 = amountService.selectUserInfoById(user.getUserId());
 //        System.out.println("主线程"+userAmountInfo1+""+user.getUserId());
         System.out.println("主线程完成了");
         return "redirect:/user/index" + "?userId="+userId+"&username="+username;
+    }
+
+    /**
+     * 目的：测试async事务传播机制
+     * 1.异步方法报错，自己会不会回滚，主线程会不会回滚 :异步方法报错,自己会回滚,但是主线程不会回滚
+     * 如果使用了asunc注解,方法一定要用 CompletableFuture 作为返回值
+     * 2.主线程报错，异步方法会不会回滚 :
+     * 3.异步方法能不能查到主线程新插入的数据
+     * 4.怎么解决这些问题
+     */
+    /**
+     * 测试异步方法能不能查到主线程新插入的数据
+     * （1）插入数据
+     * （2）在异步方法中查询
+     */
+    @RequestMapping("/testAsync")
+    @ResponseBody
+    public void testAsyncDefaultThreadPool(){
+        CompletableFuture<Integer> future = userService.testAsyncDefaultThreadPool();
+        LocalTime time = LocalTime.now();
+
+
+
     }
 
     @RequestMapping("/getAmountInfo")

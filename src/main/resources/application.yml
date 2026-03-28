@@ -1,4 +1,14 @@
 spring:
+  ai:
+    openai:
+      # 替换成你自己的 API Key，生产环境建议使用环境变量
+      api-key: ${OPENAI_API_KEY}
+      # 如果使用 DeepSeek 或其他兼容接口，需要修改 base-url
+      base-url: https://api.deepseek.com
+      chat:
+        options:
+          # 指定使用的模型，如 gpt-4o, deepseek-chat 等
+          model: deepseek-chat
   # 数据库链接配置
   datasource:
     url: jdbc:mysql://localhost:3306/bookkeeping?useUnicode=true&characterEncoding=UTF8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=UTC
@@ -25,34 +35,23 @@ spring:
   mail:
     host: smtp.qq.com                # 邮件服务器主机
     port: 587                         # 端口（QQ邮箱SMTP使用587或465）
-    username: 2573493170@qq.com       # 你的邮箱地址
-    password: fhoqbhggvqlmdhjb # 邮箱授权码（不是登录密码）
+    username: ${EMAIL_USERNAME}       # 你的邮箱地址
+    password: ${EMAIL_PASSWORD} # 邮箱授权码（不是登录密码）
     properties:
       mail:
         smtp:
           auth: true
           starttls:
             enable: true
-  redis:
-    # Redis 服务器地址
-    host: 192.168.91.180  # 若为远程服务器，填 IP 如 192.168.1.100
-    # Redis 端口
-    port: 6379
-    # 密码（若 Redis 无密码，注释此行）
-    password: 123456
-    # 数据库索引（默认 0）
-    database: 0
-    # 连接池配置
-    lettuce:
-      pool:
-        # 最大连接数
-        max-active: 8
-        # 最大空闲连接
-        max-idle: 8
-        # 最小空闲连接
-        min-idle: 0
-    # 连接超时时间（毫秒）
-    timeout: 10000
+  data:
+    redis:
+      url: redis://:123456@192.168.91.180:6379/0
+      timeout: 10s
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
 
 # mybatis配置
 mybatis:

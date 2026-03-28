@@ -93,7 +93,6 @@
             color: white;
         }
 
-        /* 退出按钮样式 */
         .btn-logout {
             background: #64748b;
             color: white;
@@ -321,7 +320,6 @@
             opacity: 0.5;
         }
 
-        /* 单元格居中和竖线分隔 */
         th, td {
             text-align: center;
             border-right: 1px solid #d1d9e6;
@@ -338,7 +336,6 @@
             margin-right: 0;
         }
 
-        /* 可点击表头样式 */
         .sortable {
             cursor: pointer;
             color: #0f172a;
@@ -350,12 +347,135 @@
             color: #2563eb;
             text-decoration: underline;
         }
-        /* 排序箭头占位 */
         .sortable::after {
             content: "↕️";
             font-size: 0.8rem;
             margin-left: 4px;
             opacity: 0.5;
+        }
+
+        /* ========= AI 聊天框样式 ========= */
+        .ai-chat-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .ai-chat-toggle {
+            background: #b91c1c;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: 0.2s;
+            backdrop-filter: blur(4px);
+            border: none;
+        }
+
+        .ai-chat-toggle:hover {
+            background: #991b1b;
+            transform: scale(1.02);
+        }
+
+        .ai-chat-panel {
+            position: fixed;
+            bottom: 90px;
+            right: 30px;
+            width: 320px;
+            height: 450px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        .ai-chat-header {
+            background: #f1f5f9;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            font-weight: 600;
+        }
+
+        .ai-chat-close {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .ai-chat-messages {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #fefefe;
+        }
+
+        .ai-message {
+            max-width: 85%;
+            padding: 8px 12px;
+            border-radius: 18px;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .ai-message.user {
+            background: #b91c1c;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai-message.bot {
+            background: #eef2ff;
+            color: #1e293b;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .ai-chat-input-area {
+            display: flex;
+            padding: 12px;
+            border-top: 1px solid #e2e8f0;
+            background: white;
+            gap: 8px;
+        }
+
+        .ai-chat-input-area input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 30px;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        .ai-chat-input-area button {
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .ai-chat-input-area button:hover {
+            background: #1e293b;
         }
     </style>
 </head>
@@ -372,7 +492,6 @@
 
     <!-- 已登录区块 -->
     <div th:if="${userId} != null">
-        <!-- 欢迎区域 + 新增按钮 + 退出按钮 -->
         <div class="hero-section">
             <div class="welcome-badge">
                 <span>✨ 欢迎</span>
@@ -382,7 +501,6 @@
                 <a th:href="@{/add(userId=${userId},username=${username})}" target="_blank" class="btn-primary">
                     + 新增记账
                 </a>
-                <!-- 退出按钮，跳转到指定登录页 -->
                 <a href="http://wx.frp.one:56659/user/toLogin" class="btn-logout">
                     🚪 退出
                 </a>
@@ -394,7 +512,6 @@
             <form id="searchForm" th:action="@{/user/index}" th:method="post" style="display: contents;">
                 <input type="hidden" id="userId" name="userId" th:value="${userId}">
                 <input type="hidden" id="username" name="username" th:value="${username}">
-                <!-- 排序字段隐藏域，初始值可由后端渲染，这里留空 -->
                 <input type="hidden" id="sortField" name="sortField" th:value="${sortField}">
                 <input type="hidden" id="sortOrder" name="sortOrder" th:value="${sortOrder}">
 
@@ -420,19 +537,10 @@
                 <thead>
                 <tr>
                     <th>用途</th>
-                    <!-- 创建时间列：可点击排序 -->
-                    <th>
-                        <a href="javascript:void(0);" class="sortable" onclick="sort('creTime')">创建时间</a>
-                    </th>
-                    <!-- 修改时间列：可点击排序 -->
-                    <th>
-                        <a href="javascript:void(0);" class="sortable" onclick="sort('updTime')">修改时间</a>
-                    </th>
+                    <th><a href="javascript:void(0);" class="sortable" onclick="sort('creTime')">创建时间</a></th>
+                    <th><a href="javascript:void(0);" class="sortable" onclick="sort('updTime')">修改时间</a></th>
                     <th>备注</th>
-                    <!-- 金额列：可点击排序 -->
-                    <th>
-                        <a href="javascript:void(0);" class="sortable" onclick="sort('amount')">金额</a>
-                    </th>
+                    <th><a href="javascript:void(0);" class="sortable" onclick="sort('amount')">金额</a></th>
                     <th>明细</th>
                     <th>操作</th>
                 </tr>
@@ -450,7 +558,6 @@
                         <a th:href="@{/del(id=${amountInfo.id},userId=${userId},username=${username})}">删除</a>
                     </td>
                 </tr>
-                <!-- 总额行 -->
                 <tr class="total-row">
                     <td colspan="4" style="font-weight: 700;">总金额</td>
                     <td th:text="${total}" style="font-weight: 800; color:#0b3b5c;">¥1,240.00</td>
@@ -460,35 +567,130 @@
             </table>
         </div>
 
-        <!-- 无数据占位 -->
         <div th:if="${userAmountInfos == null || userAmountInfos.isEmpty()}" class="empty-message">
             📭 暂时没有记账记录，点击上方“新增记账”添加第一条吧。
         </div>
 
         <hr>
-        <div style="font-size:0.8rem; color:#94a3b8; text-align:right; margin-top:0.8rem;">
-            <!-- 可以用js来调换action，这样可以实现同样的效果。 -->
+        <div style="font-size:0.8rem; color:#94a3b8; text-align:right; margin-top:0.8rem;"></div>
+    </div>
+</div>
+
+<!-- ========= AI 对话助手 - 悬浮聊天框 ========= -->
+<div class="ai-chat-container">
+    <div class="ai-chat-toggle" id="aiChatToggle">💬 AI 助手</div>
+    <div class="ai-chat-panel" id="aiChatPanel" style="display: none;">
+        <div class="ai-chat-header">
+            <span>🤖 记账小助手</span>
+            <button class="ai-chat-close" id="aiChatClose">✖</button>
+        </div>
+        <div class="ai-chat-messages" id="aiChatMessages">
+            <div class="ai-message bot">你好！我是你的记账助手，有什么可以帮你的吗？</div>
+        </div>
+        <div class="ai-chat-input-area">
+            <input type="text" id="aiChatInput" placeholder="输入你的问题...">
+            <button id="aiChatSend">发送</button>
         </div>
     </div>
 </div>
 
-<!-- 排序 JavaScript -->
+<!-- ========= 排序及 AI 聊天 JavaScript ========= -->
 <script th:inline="javascript">
+    // 排序功能
     function sort(field) {
-        // 获取当前排序字段和方向
         var currentField = document.getElementById('sortField').value;
         var currentOrder = document.getElementById('sortOrder').value;
-        // 决定新的排序方向：如果点击同一字段则反转，否则默认为升序
         var newOrder = 'asc';
         if (field === currentField) {
             newOrder = (currentOrder === 'asc' ? 'desc' : 'asc');
         }
-        // 设置隐藏字段
         document.getElementById('sortField').value = field;
         document.getElementById('sortOrder').value = newOrder;
-        // 提交表单
         document.getElementById('searchForm').submit();
     }
+
+    // AI 聊天框开关
+    const toggle = document.getElementById('aiChatToggle');
+    const panel = document.getElementById('aiChatPanel');
+    const closeBtn = document.getElementById('aiChatClose');
+
+    toggle.addEventListener('click', () => {
+        panel.style.display = 'flex';
+        toggle.style.display = 'none';
+    });
+    closeBtn.addEventListener('click', () => {
+        panel.style.display = 'none';
+        toggle.style.display = 'block';
+    });
+
+    // 发送消息与后端 AI 交互（流式输出）
+    const sendBtn = document.getElementById('aiChatSend');
+    const input = document.getElementById('aiChatInput');
+    const messagesDiv = document.getElementById('aiChatMessages');
+    let currentEventSource = null; // 用于管理当前流式连接
+
+    function addMessage(text, isUser) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `ai-message ${isUser ? 'user' : 'bot'}`;
+        msgDiv.textContent = text;
+        messagesDiv.appendChild(msgDiv);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        return msgDiv;
+    }
+
+    async function sendMessage() {
+        const userMsg = input.value.trim();
+        if (!userMsg) return;
+
+        // 关闭之前的连接（如果有）
+        if (currentEventSource) {
+            currentEventSource.close();
+            currentEventSource = null;
+        }
+
+        // 添加用户消息
+        addMessage(userMsg, true);
+        input.value = '';
+
+        // 创建空的 bot 消息框，用于流式追加
+        const botMsgDiv = addMessage('', false);
+        botMsgDiv.textContent = ''; // 清空内容
+
+        // 构建 URL
+        const userId = document.getElementById('userId')?.value || '';
+        const url = `/chat?message=${encodeURIComponent(userMsg)}&userId=${encodeURIComponent(userId)}`;
+
+        // 创建 EventSource
+        const eventSource = new EventSource(url);
+        currentEventSource = eventSource;
+
+        let receivedAny = false;
+
+        eventSource.onmessage = (event) => {
+            receivedAny = true;
+            // 追加数据块
+            botMsgDiv.textContent += event.data;
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        };
+
+        eventSource.onerror = (event) => {
+            // 如果从未收到任何数据，说明连接失败或返回空
+            if (!receivedAny) {
+                botMsgDiv.textContent = '抱歉，AI 服务暂时不可用，请稍后再试。';
+            }
+            // 关闭连接
+            eventSource.close();
+            // 如果当前 eventSource 还是这个，则清空引用
+            if (currentEventSource === eventSource) {
+                currentEventSource = null;
+            }
+        };
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
 </script>
 </body>
 </html>
